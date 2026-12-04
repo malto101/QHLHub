@@ -1,0 +1,32 @@
+/*
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
+
+/*============================================================================*/
+
+    .p2align 2
+    .p2align 4,,15
+    .global qhmath_copysign_h
+    .type qhmath_copysign_h,@function
+
+/*============================================================================*/
+
+qhmath_copysign_h:
+{
+    r2 = neg(r0)
+    r3 = xor(r0,r1)
+    p1 = cmph.eq(r0, #-32768)                   // check for saturation
+}
+{
+    p0 = tstbit(r3, #15)
+    if (p0.new) r0 = r2
+    if (!p1) jumpr r31
+}
+.L_SATURATION:
+{
+    p0 = tstbit(r1, #15)
+    if (!p0.new) r0 = #0x7fff                   // saturation !
+    jumpr r31
+}
+    .size qhmath_copysign_h, .-qhmath_copysign_h

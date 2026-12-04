@@ -1,0 +1,63 @@
+/*
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
+
+/*============================================================================*/
+
+.p2align 2
+.p2align 4,,15
+.global qhcomplex_casin_f
+.type qhcomplex_casin_f, @function
+
+/*============================================================================*/
+
+#define ONE r4
+#define Re r0
+#define Im r1
+#define w_Re r0
+#define w_Im r1
+#define Re_stored r16
+#define Im_stored r17
+
+qhcomplex_casin_f:
+{
+    r17:16 = combine(Im,Re)
+    memd(r29+#-16) = r17:16
+    allocframe(#16)
+}
+{
+    r2 = sfsub(Re,Im)
+    r3 = sfadd(Re,Im)
+}
+{
+    ONE = sfmake(#384):pos
+    r5 = sfmpy(r2,r3)
+}
+{
+    r3 = sfmake(#448):neg           // -2.0f
+    r2 = sfmpy(Im,Re)
+}
+{
+    w_Im = sfmpy(r2,r3)
+    w_Re = sfsub(ONE,r5)
+}
+{
+    call qhcomplex_csqrt_f
+}
+{
+    r0 = sfsub(r0,Im_stored)
+    r1 = sfadd(Re_stored,r1)
+}
+{
+    call qhcomplex_clog_f
+}
+{
+    r3 = togglebit(r0,#31)
+    r17:16 = memd(r29+#8)
+}
+{
+    r1:0 = combine(r3,r1)
+    dealloc_return
+}
+    .size  qhcomplex_casin_f, .-qhcomplex_casin_f
